@@ -52,11 +52,11 @@ RUN python3 -m pip install --upgrade pip \
     && rm -rf /var/lib/apt/lists/* wkhtmltox.deb \
     && apt-get autopurge -yqq
 
-# Install the latest postgresql-client
+# Install the latest postgresql-client (apt.postgresql.org has dropped bullseye)
 RUN set -x; \
     apt-get -qq update \
     && apt-get install -yqq --no-install-recommends gnupg2 \
-    && echo 'deb http://apt.postgresql.org/pub/repos/apt/ bullseye-pgdg main' >> /etc/apt/sources.list.d/postgresql.list \
+    && echo 'deb https://apt-archive.postgresql.org/pub/repos/apt/ bullseye-pgdg main' >> /etc/apt/sources.list.d/postgresql.list \
     && curl -SL https://www.postgresql.org/media/keys/ACCC4CF8.asc | apt-key add - \
     && apt-get update \
     && apt-get install --no-install-recommends -y postgresql-client \
