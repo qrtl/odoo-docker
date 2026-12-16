@@ -9,6 +9,9 @@ ARG WKHTMLTOPDF_CHECKSUM=dfab5506104447eef2530d1adb9840ee3a67f30caaad5e9bcb8743e
 # Generate locale C.UTF-8 for postgres and general locale data
 ENV LANG C.UTF-8
 
+# Debian 11's packages, security updates included, are only on archive.debian.org now.
+RUN sed -i 's|deb.debian.org|archive.debian.org|g' /etc/apt/sources.list
+
 RUN set -x; \
     apt-get -qq update \
     && apt-get install -yqq --no-install-recommends \
@@ -62,8 +65,8 @@ RUN set -x; \
     && apt-get autopurge -yqq \
     && sync
 
-# Debian 11's ca-certificates (20210119) lacks ISRG Root X2, so hosts on Let's Encrypt's
-# X2 chain fail to verify, and bullseye-security's newer package is gone from the mirror.
+# The base image's ca-certificates (20210119) lacks ISRG Root X2, so hosts on Let's
+# Encrypt's X2 chain fail to verify.
 COPY isrg-root-x2.crt /usr/local/share/ca-certificates/isrg-root-x2.crt
 RUN update-ca-certificates
 
