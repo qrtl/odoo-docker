@@ -5,6 +5,7 @@ on:
     paths:
       - "*_Dockerfile"
       - "*_requirements.txt"
+      - "*.crt"
       - "entrypoint.sh"
       - "wait-for-psql.py"
       - ".github/workflows/build-test.yml"
@@ -41,3 +42,4 @@ jobs:
           docker run --rm --entrypoint psql odoo-test:${{ matrix.version }} --version
           docker run --rm --entrypoint wkhtmltopdf odoo-test:${{ matrix.version }} --version
           docker run --rm --entrypoint python3 odoo-test:${{ matrix.version }} -c "from reportlab.graphics.barcode import createBarcodeDrawing; createBarcodeDrawing('Code128', value='smoke').asString('png')"
+          docker run --rm --entrypoint python3 odoo-test:${{ matrix.version }} -c "import ssl; c = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT); c.load_verify_locations('/etc/ssl/certs/ca-certificates.crt'); assert any(('commonName', 'ISRG Root X2') in rdn for ca in c.get_ca_certs() for rdn in ca['subject']), 'ISRG Root X2 not in the CA bundle'"
